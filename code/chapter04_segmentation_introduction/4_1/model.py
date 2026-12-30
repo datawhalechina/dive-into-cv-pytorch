@@ -21,16 +21,16 @@ class ConvBlock(nn.Module):
 
 class MiniUNet(nn.Module):
     """
-    输入：[B, 3, 64, 64]
-    输出：[B, 1, 64, 64]，输出为logits，尚未经过Sigmoid。
+    输入：[B, 3, 256, 256]
+    输出：[B, 1, 256, 256]，输出为logits，尚未经过Sigmoid。
     """
 
     def __init__(self):
         super().__init__()
 
-        # 现在是64 * 64
+        # 输入图像尺寸为256 * 256
 
-        # Encoder：64×64 -> 32×32 -> 16×16
+        # Encoder：256×256 -> 128×128 -> 64×64
         self.enc1 = ConvBlock(3, 16)
         self.enc2 = ConvBlock(16, 32)
         self.enc3 = ConvBlock(32, 64)
@@ -45,20 +45,20 @@ class MiniUNet(nn.Module):
         self.output = nn.Conv2d(16, 1, kernel_size=1)
 
     def forward(self, x):
-        x1 = self.enc1(x)                 # [B, 16, 64, 64]
-        x2 = self.enc2(self.pool(x1))     # [B, 32, 32, 32]
-        x3 = self.enc3(self.pool(x2))     # [B, 64, 16, 16]
+        x1 = self.enc1(x)                 # [B, 16, 256, 256]
+        x2 = self.enc2(self.pool(x1))     # [B, 32, 128, 128]
+        x3 = self.enc3(self.pool(x2))     # [B, 64, 64, 64]
 
         # 上采样 (双线性插值法)
         up2 = F.interpolate(
             x3, size=x2.shape[-2:], mode="bilinear", align_corners=False
-        )  # [B, 64, 32, 32]
-        d2 = self.dec2(torch.cat([up2, x2], dim=1))  # [B, 32, 32, 32]
+        )  # [B, 64, 128, 128]
+        d2 = self.dec2(torch.cat([up2, x2], dim=1))  # [B, 32, 128, 128]
 
         # 上采样 (双线性插值法)
         up1 = F.interpolate(
             d2, size=x1.shape[-2:], mode="bilinear", align_corners=False
-        )  # [B, 32, 64, 64]
-        d1 = self.dec1(torch.cat([up1, x1], dim=1))  # [B, 16, 64, 64]
+        )  # [B, 32, 256, 256]
+        d1 = self.dec1(torch.cat([up1, x1], dim=1))  # [B, 16, 256, 256]
 
         return self.output(d1)

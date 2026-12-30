@@ -82,20 +82,13 @@ draw_mask.rectangle(
     fill=255
 )
 
-img_save_path = "your path"
-mask_save_path = "your path"
+output_dir = "outputs"
+os.makedirs(output_dir, exist_ok=True)
 
 # 原始彩色图像保存路径
-image_path = os.path.join(
-    img_save_path,
-    "generated_image.png"
-)
-
+image_path = os.path.join(output_dir, "image.png")
 # Mask 保存路径
-mask_path = os.path.join(
-    mask_save_path,
-    "generated_mask.png"
-)
+mask_path = os.path.join(output_dir, "mask.png")
 
 # 保存原始图像
 image.save(image_path)

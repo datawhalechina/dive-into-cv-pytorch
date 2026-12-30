@@ -3,7 +3,8 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 from torch.utils.data import Dataset
-
+import os
+import matplotlib.pyplot as plt
 
 def generate_one_image(image_size=256, rng=None):
     """
@@ -72,7 +73,7 @@ def generate_one_image(image_size=256, rng=None):
 class GeometryDataset(Dataset):
     """预先生成几何图形数据，训练集和测试集使用不同随机种子。"""
 
-    def __init__(self, num_samples, image_size=64, seed=42):
+    def __init__(self, num_samples, image_size=256, seed=42):
         self.images = []
         self.masks = []
 
@@ -88,14 +89,7 @@ class GeometryDataset(Dataset):
     def __getitem__(self, index):
         return self.images[index], self.masks[index]
 
-
 """数据集、训练曲线和预测结果的可视化函数。"""
-
-import os
-import matplotlib.pyplot as plt
-import numpy as np
-import torch
-
 
 def visualize_dataset(dataset, save_path, num_samples=4):
     """展示原图、真实Mask以及叠加效果。"""
